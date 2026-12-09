@@ -11,8 +11,33 @@
 
   let { anime, charactersReady }: Props = $props();
 
-  /** Marked characters if there are at least two, otherwise every main character of the list. */
-  let pool = $derived.by((): { source: 'selection' | 'main'; participants: Participant[] } => {
+  const SUPPORTING_KEY = 'anilist-picker:tournament-supporting';
+
+  function readIncludeSupporting(): boolean {
+    try {
+      return localStorage.getItem(SUPPORTING_KEY) === '1';
+    } catch {
+      return false;
+    }
+  }
+
+  /** Without a selection: also let supporting characters compete (remembered in localStorage). */
+  let includeSupporting = $state(readIncludeSupporting());
+
+  function setIncludeSupporting(value: boolean) {
+    includeSupporting = value;
+    try {
+      localStorage.setItem(SUPPORTING_KEY, value ? '1' : '0');
+    } catch {
+      // ignore
+    }
+  }
+
+  /**
+   * Marked characters if there are at least two, otherwise every main character
+   * (optionally plus every supporting character) of the list.
+   */
+  let pool = $derived.by((): { source: 'selection' | 'list'; participants: Participant[] } => {
     if (selection.count >= 2) {
       return {
         source: 'selection',
@@ -28,12 +53,12 @@
     const participants: Participant[] = [];
     for (const a of anime) {
       for (const c of a.characters ?? []) {
-        if (c.role !== 'MAIN' || seen.has(c.id)) continue;
+        if ((c.role !== 'MAIN' && !includeSupporting) || seen.has(c.id)) continue;
         seen.add(c.id);
         participants.push({ id: c.id, name: c.name, image: c.image, animeTitle: a.title });
       }
     }
-    return { source: 'main', participants };
+    return { source: 'list', participants };
   });
 
   let poolReady = $derived(pool.source === 'selection' || charactersReady);
@@ -82,15 +107,38 @@
 
     {#if pool.source === 'selection'}
       <p class="source">Es treten deine <strong>{poolSize} markierten Charaktere</strong> an.</p>
-    {:else if !poolReady}
-      <p class="source">Charaktere werden noch geladen …</p>
-    {:else if poolSize >= 2}
-      <p class="source">
-        Du hast weniger als zwei Charaktere markiert, daher treten alle
-        <strong>{poolSize} Hauptfiguren</strong> deiner Liste an.
-      </p>
     {:else}
-      <p class="source">Für ein Turnier werden mindestens zwei Charaktere gebraucht.</p>
+      <div class="toggle" role="radiogroup" aria-label="Teilnehmer">
+        <button
+          type="button"
+          role="radio"
+          aria-checked={!includeSupporting}
+          class:active={!includeSupporting}
+          onclick={() => setIncludeSupporting(false)}
+        >
+          Nur Hauptfiguren
+        </button>
+        <button
+          type="button"
+          role="radio"
+          aria-checked={includeSupporting}
+          class:active={includeSupporting}
+          onclick={() => setIncludeSupporting(true)}
+        >
+          Haupt- + Nebenfiguren
+        </button>
+      </div>
+      {#if !poolReady}
+        <p class="source">Charaktere werden noch geladen …</p>
+      {:else if poolSize >= 2}
+        <p class="source">
+          Du hast weniger als zwei Charaktere markiert, daher treten alle
+          <strong>{poolSize} {includeSupporting ? 'Haupt- und Nebenfiguren' : 'Hauptfiguren'}</strong>
+          deiner Liste an.
+        </p>
+      {:else}
+        <p class="source">Für ein Turnier werden mindestens zwei Charaktere gebraucht.</p>
+      {/if}
     {/if}
 
     {#if poolReady && poolSize >= 2}
@@ -192,6 +240,37 @@
 
   .estimate {
     font-size: 0.85rem;
+  }
+
+  .toggle {
+    display: inline-flex;
+    gap: 0.2rem;
+    margin: 0.25rem 0 0.9rem;
+    padding: 0.2rem;
+    border-radius: 999px;
+    background: var(--surface-2);
+  }
+
+  .toggle button {
+    padding: 0.35rem 0.9rem;
+    border: 0;
+    border-radius: 999px;
+    background: none;
+    color: var(--text-muted);
+    font: inherit;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .toggle button:hover {
+    color: var(--text);
+  }
+
+  .toggle button.active {
+    background: var(--surface);
+    color: var(--text);
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.15);
   }
 
   .primary {

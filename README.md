@@ -15,7 +15,8 @@ Minimalistischer **AniList Charakter-Picker**: AniList-Namen eingeben, alle Anim
 *Watching*, *Rewatching* oder *Completed* werden mit ihren Haupt- und Nebenfiguren angezeigt.
 Charaktere lassen sich per Klick markieren und erscheinen gesammelt im Tab **Auswahl**.
 Im Tab **Turnier** treten die markierten Charaktere (oder, bei weniger als zwei markierten, alle
-Hauptfiguren) im *Higher or Lower*-Modus gegeneinander an: In jedem Duell wählt man den besseren.
+Hauptfiguren der Liste, per Umschalter auch inklusive Nebenfiguren) im *Higher or Lower*-Modus
+gegeneinander an: In jedem Duell wählt man den besseren.
 Nach dem K.-o.-Turnier werden die weiteren Plätze im selben Turnierbaum ausgespielt, am Ende steht
 eine exakte Top 10.
 
