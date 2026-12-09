@@ -4,6 +4,10 @@
 > **Disclaimer:** Diese App wurde vollständig von einer KI erstellt („Vibe-Code“). Der Code wurde
 > nicht von Hand geprüft. Ich übernehme keine Garantie oder Haftung für die Sicherheit, Korrektheit
 > oder Funktion der App. Die Nutzung erfolgt auf eigene Verantwortung.
+>
+> **Disclaimer (English):** This app was created entirely by an AI ("vibe code"). The code has not
+> been reviewed by hand. I provide no guarantee and accept no liability for the security, correctness
+> or functionality of the app. Use at your own risk.
 
 **Live:** https://saibaa.github.io/anilist-character-picker/
 
