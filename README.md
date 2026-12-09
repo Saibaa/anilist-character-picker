@@ -1,4 +1,11 @@
-# anilist-analyser
+# anilist-character-picker
+
+> [!WARNING]
+> **Disclaimer:** Diese App wurde vollständig von einer KI erstellt („Vibe-Code“). Der Code wurde
+> nicht von Hand geprüft. Ich übernehme keine Garantie oder Haftung für die Sicherheit, Korrektheit
+> oder Funktion der App. Die Nutzung erfolgt auf eigene Verantwortung.
+
+**Live:** https://saibaa.github.io/anilist-character-picker/
 
 Minimalistischer **AniList Charakter-Picker**: AniList-Namen eingeben, alle Anime mit Status
 *Watching*, *Rewatching* oder *Completed* werden mit ihren Haupt- und Nebenfiguren angezeigt.
