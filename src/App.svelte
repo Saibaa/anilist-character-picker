@@ -4,15 +4,18 @@
   import { lastUser, selection } from './lib/selection.svelte';
   import AnimeBlock from './components/AnimeBlock.svelte';
   import SelectionView from './components/SelectionView.svelte';
+  import TournamentView from './components/TournamentView.svelte';
+  import { tournament } from './lib/tournament.svelte';
 
   type Phase = 'idle' | 'list' | 'characters' | 'done' | 'error';
+  type Tab = 'list' | 'selection' | 'tournament';
 
   let userInput = $state(lastUser());
   let anime = $state.raw<Anime[]>([]);
   let phase = $state<Phase>('idle');
   let error = $state<string | null>(null);
   let loaded = $state(0);
-  let tab = $state<'list' | 'selection'>('list');
+  let tab = $state<Tab>('list');
 
   let controller: AbortController | null = null;
 
@@ -34,6 +37,7 @@
       const watchlist = await fetchWatchlist(userName, signal);
       userInput = watchlist.userName;
       selection.useUser(watchlist.userName);
+      tournament.useUser(watchlist.userName);
       anime = watchlist.anime;
       phase = 'characters';
 
@@ -94,6 +98,9 @@
       <button type="button" class:active={tab === 'selection'} onclick={() => (tab = 'selection')}>
         Auswahl <span class="count">{selection.count}</span>
       </button>
+      <button type="button" class:active={tab === 'tournament'} onclick={() => (tab = 'tournament')}>
+        Turnier
+      </button>
       {#if phase === 'characters'}
         <span class="progress">Lade Charaktere … {loaded}/{anime.length}</span>
       {/if}
@@ -106,6 +113,8 @@
 
   {#if tab === 'selection' && selection.user && phase !== 'error'}
     <SelectionView />
+  {:else if tab === 'tournament' && selection.user && phase !== 'error'}
+    <TournamentView {anime} charactersReady={phase === 'done'} />
   {:else if phase === 'list'}
     <p class="status">Lade Watchlist …</p>
   {:else if phase === 'idle' && !error}

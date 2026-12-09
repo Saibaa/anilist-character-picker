@@ -14,6 +14,10 @@
 Minimalistischer **AniList Charakter-Picker**: AniList-Namen eingeben, alle Anime mit Status
 *Watching*, *Rewatching* oder *Completed* werden mit ihren Haupt- und Nebenfiguren angezeigt.
 Charaktere lassen sich per Klick markieren und erscheinen gesammelt im Tab **Auswahl**.
+Im Tab **Turnier** treten die markierten Charaktere (oder, bei weniger als zwei markierten, alle
+Hauptfiguren) im *Higher or Lower*-Modus gegeneinander an: In jedem Duell wählt man den besseren.
+Nach dem K.-o.-Turnier werden die weiteren Plätze im selben Turnierbaum ausgespielt, am Ende steht
+eine exakte Top 10.
 
 - Läuft komplett im Browser, kein Backend. Daten kommen direkt von der
   [AniList GraphQL API](https://docs.anilist.co).
@@ -38,10 +42,12 @@ npm run preview  # Build lokal ansehen
 src/
   lib/anilist.ts            GraphQL-Queries, Batching, Retry bei Rate-Limit (429)
   lib/selection.svelte.ts   Auswahl-Store (Svelte 5 Runes) mit localStorage
+  lib/tournament.svelte.ts  Turnier-Logik (K.-o. + Tournament Sort), Rückgängig, localStorage
   components/
     AnimeBlock.svelte       Ein Anime mit seinen Charakteren
     CharacterCard.svelte    Klickbare Charakterkarte
     SelectionView.svelte    Tab „Auswahl“
+    TournamentView.svelte   Tab „Turnier“ (Higher or Lower, Top 10)
   App.svelte                Formular, Tabs, Ladeablauf
 ```
 
