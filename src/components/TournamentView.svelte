@@ -2,6 +2,7 @@
   import type { Anime } from '../lib/anilist';
   import { selection } from '../lib/selection.svelte';
   import { tournament, type Participant } from '../lib/tournament.svelte';
+  import BracketTree from './BracketTree.svelte';
 
   interface Props {
     anime: Anime[];
@@ -71,7 +72,6 @@
   );
 
   let s = $derived(tournament.state);
-  let place = $derived(s ? s.ranked.length + 1 : 0);
 
   function start() {
     tournament.start(pool.participants);
@@ -88,6 +88,7 @@
     if (event.target instanceof HTMLInputElement) return;
     if (event.key === 'ArrowLeft') tournament.choose(duel[0].id);
     else if (event.key === 'ArrowRight') tournament.choose(duel[1].id);
+    else if (event.key === 'ArrowDown') tournament.skip();
     else if (event.key === 'Backspace' && tournament.canUndo) tournament.undo();
     else return;
     event.preventDefault();
@@ -152,10 +153,11 @@
 {:else}
   <div class="bar">
     <span class="status">
-      {#if tournament.done}
-        Fertig nach {s.totalDuels} Duellen
+      {#if tournament.progress}
+        Platz {tournament.progress.place} wird ausgespielt · Duell {tournament.progress.duel} von
+        {tournament.progress.of}
       {:else}
-        Platz {place} wird ausgespielt · Duell {s.bracketDuels + 1} von {s.bracketSize - 1}
+        Fertig nach {s.totalDuels} Duellen{s.totalSkips > 0 ? ` · ${s.totalSkips}× übersprungen` : ''}
       {/if}
     </span>
     <span class="actions">
@@ -185,7 +187,13 @@
         </button>
       {/each}
     </div>
-    <p class="hint">Tipp: ← / → wählen, Rücktaste macht die letzte Wahl rückgängig.</p>
+    <div class="skip">
+      <button type="button" class="secondary" onclick={() => tournament.skip()}>
+        Beide überspringen
+      </button>
+      <span>Beide fliegen komplett aus dem Turnier.</span>
+    </div>
+    <p class="hint">Tipp: ← / → wählen, ↓ überspringt, Rücktaste macht die letzte Wahl rückgängig.</p>
 
     {#if tournament.ranking.length > 0}
       <ol class="so-far" aria-label="Bisherige Plätze">
@@ -194,6 +202,9 @@
         {/each}
       </ol>
     {/if}
+  {:else if tournament.done && tournament.ranking.length === 0}
+    <p class="empty">Keine Platzierung: Alle Charaktere wurden übersprungen.</p>
+    <button type="button" class="primary centered" onclick={restart}>Neues Turnier</button>
   {:else if tournament.done}
     <h2 class="result-title">Deine Top {tournament.ranking.length}</h2>
     <ol class="ranking">
@@ -212,7 +223,8 @@
         </li>
       {/each}
     </ol>
-    <button type="button" class="primary" onclick={restart}>Neues Turnier</button>
+    <button type="button" class="primary centered" onclick={restart}>Neues Turnier</button>
+    <BracketTree />
   {/if}
 {/if}
 
@@ -495,8 +507,41 @@
     font-weight: 600;
   }
 
-  .ranking + .primary {
+  .centered {
     display: block;
     margin: 0 auto;
+  }
+
+  .empty {
+    margin: 2.5rem 0 1rem;
+    text-align: center;
+    color: var(--text-muted);
+  }
+
+  .skip {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.3rem;
+    margin-top: 1.25rem;
+    font-size: 0.75rem;
+    color: var(--text-muted);
+  }
+
+  .secondary {
+    padding: 0.4rem 1rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+    color: var(--text);
+    font: inherit;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .secondary:hover {
+    border-color: var(--danger);
+    color: var(--danger);
   }
 </style>
